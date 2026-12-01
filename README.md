@@ -1,5 +1,9 @@
 # DocuLumen Multimodal RAG
 
+<p align="center">
+  <img src="logos/DocuLumen%20Searchlight%20Logo.png" alt="DocuLumen Searchlight logo" width="320">
+</p>
+
 DocuLumen is a local app for asking questions about PDF documents. It finds relevant pages using visual retrieval, then uses a vision-language model to answer from the page.
 
 Text-based PDFs also get text extraction with PyMuPDF. For scanned PDFs, the app uses local RapidOCR to find a relevant area and crop it for the answer model.
@@ -35,7 +39,7 @@ If you prefer Python 3.11, use `py -3.11` in the first command.
 
 ### 3. Install dependencies
 
-CPU inference is supported, but it is slower. For an NVIDIA GPU, install a CUDA-enabled PyTorch build before installing the remaining dependencies. This is an example for CUDA 12.4:
+CPU inference is supported, but it is slower. For an NVIDIA GPU, install a CUDA-enabled build of PyTorch before installing the remaining dependencies. This is an example for CUDA 12.4:
 
 ```powershell
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
@@ -62,13 +66,13 @@ python src/03_visual_retrieval_eval.py
 uvicorn app.server:app --reload
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Choose the sample document or upload a PDF.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). You can use the sample document or upload a PDF.
 
-The first run may download model files. CPU inference works, but model loading and answering can take longer.
+The first run may download model files. CPU inference works, but loading models and answering questions can take longer.
 
 ## Using Gemini
 
-The app can use Gemini instead of the local answer model. You can enter an API key in the app, or set it in PowerShell before starting the server:
+The app can use Gemini instead of the local answer model. Enter an API key in the app, or set it in PowerShell before starting the server:
 
 ```powershell
 $env:GEMINI_API_KEY = "YOUR_API_KEY"
@@ -92,7 +96,7 @@ python src/09_eval_app.py gemini --top-k 1
 
 The evaluator reads `eval_questions.json`, checks whether the expected page was retrieved, and compares the answer with expected text. The current set has six questions. The separate `eval_questions.backup.json` file contains an older 15-question set.
 
-The evaluator's default is top-k 3, so use `--top-k 1` when you want to test the app's top-1 default. Answer checks use text matching, not a semantic judge. Treat the scores as a small project check, not as a general measure of accuracy.
+The evaluator's default is top-k 3, so use `--top-k 1` when testing the app's top-1 default. Answer checks use text matching, not a semantic judge. Treat the scores as a small project check, not as a general measure of accuracy.
 
 Run the OCR tests with:
 
