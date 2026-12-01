@@ -53,17 +53,6 @@ uvicorn app.server:app --reload
 
 Open `http://127.0.0.1:8000`. You can use the sample document or upload a PDF of your own.
 
-## Learning roadmap
-
-Run these scripts in order:
-
-| Step | Command | What it covers |
-|---|---|---|
-| 1 | `python src/01_load_dataset.py` | Streams a small sample from Hugging Face's `vidore/tatdqa_test` dataset. |
-| 2 | `python src/02_late_interaction_math.py` | Shows how MaxSim scoring works and compares it with single-vector cosine similarity. |
-| 3 | `python src/03_visual_retrieval_eval.py` | Indexes page images with `vidore/colSmol-256M` and measures Recall@1, Recall@3, and Recall@5. |
-| 4 | `python src/04_visual_rag_qa.py` | Retrieves page images and answers questions with local SmolVLM or the Gemini API. |
-
 ## Things to try next
 
 - Render pages from one of your own PDFs with PyMuPDF and test retrieval on them.
