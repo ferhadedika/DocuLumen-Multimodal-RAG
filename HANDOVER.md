@@ -1,7 +1,7 @@
 # Project Handover: Visual PDF RAG MVP
 
 **Project root:** repository root  
-**Updated:** 28 November 2026  
+**Updated:** 1 December 2026
 **Current objective:** A local web app that accepts a PDF, retrieves relevant rendered pages, and answers questions from those pages using a VLM (local or Gemini).
 
 ---
@@ -15,7 +15,7 @@ uvicorn app.server:app --reload
 
 Open `http://127.0.0.1:8000`.
 
-**Requirements:** Windows 11, RTX 3050 Ti (4 GB VRAM), Python 3.13 venv with CUDA-capable PyTorch.
+**Requirements:** Python 3.13 virtual environment. CUDA-capable PyTorch is optional; CPU inference is supported but slower.
 
 ---
 
@@ -24,8 +24,10 @@ Open `http://127.0.0.1:8000`.
 `app/server.py` — FastAPI backend:
 
 - `GET /api/docs` — lists built-in sample + previous uploads.
-- `POST /api/upload` — renders PDF pages at 150 DPI, extracts text, creates ColSmol visual embeddings + MiniLM text embeddings, stores under `data/uploads/<doc-id>/`.
-- `POST /api/ask` — Hybrid RRF (text + visual ranking fusion), selects top-3 pages, answers via local `HuggingFaceTB/SmolVLM-256M-Instruct` or `gemini-2.5-flash`.
+- `POST /api/upload` — renders PDF pages at 150 DPI, extracts text, creates ColSmol visual embeddings + MiniLM text embeddings, and stores them under `data/uploads/<doc-id>/`.
+- `POST /api/ask` — Hybrid RRF (text + visual ranking fusion), selects the top page by default (configurable with `top_k`), locally OCRs that page, crops the most query-relevant region, and answers via local `HuggingFaceTB/SmolVLM-256M-Instruct` or Gemini.
+
+`rapidocr-onnxruntime` runs locally on CPU. Text PDFs use PyMuPDF's extracted text; scanned pages use OCR text. Relevant crops are sent at higher resolution, with a resized full-page fallback when OCR cannot match the query.
 
 `app/static/index.html` — Browser UI:
 
@@ -49,9 +51,9 @@ Local PDFs, rendered page images, embeddings, and uploads are excluded from the 
 | `src/04_visual_rag_qa.py` | CLI Visual RAG Q&A |
 | `src/05_text_vs_visual_baseline.py` | Text-vs-visual comparison on synthetic report |
 | `src/06_maxsim_patch_inspector.py` | Token-to-patch heatmap inspector |
-| `src/07_download_corporate_pdfs.py` | Optional downloader (PCG links verified 200; files absent intentionally) |
-| `src/08_eval_corporate_pdfs.py` | Corporate benchmarking — inactive (benchmark JSON + PDFs deleted) |
-| `fill_pages.py` | Old ground-truth helper — inactive |
+| `src/07_download_corporate_pdfs.py` | Optional downloader for public report PDFs listed in its manifest |
+| `src/09_eval_app.py` | Evaluates the web app with `eval_questions.json` and configurable top-k |
+| `src/10_draft_questions.py` | Optional Gemini-assisted evaluation-question draft; review before replacing the curated question file |
 
 ---
 

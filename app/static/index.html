@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -191,6 +191,44 @@ body.sb-collapsed .sb-tog svg{transform:rotate(0deg)}
  .bar{position:static;margin-left:0}
  #sb{border-right:0;border-bottom:1px solid #e1e7f0}
 }
+</style><style id="zoom-v1">
+#pagePreview:not([hidden]){cursor:zoom-in}
+#pgH{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#zoomBtn{border:1px solid #c5ccd6;background:#fff;border-radius:6px;padding:2px 12px;font-size:13px;font-weight:500;cursor:pointer;color:#151a22}
+#zoomBtn:hover:not(:disabled){background:#f1f5f9}
+#zoomBtn:disabled{opacity:.45;cursor:not-allowed}
+#zoom{position:fixed;inset:0;z-index:30;background:rgba(11,27,58,.88);display:none;flex-direction:column}
+#zoom.open{display:flex}
+#zoom .zbar{display:flex;align-items:center;gap:8px;padding:12px 16px;color:#fff}
+#zoom .zbar span{flex:1;font-size:14px}
+#zoom .zbar button{height:36px;padding:0 16px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:6px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+#zoom .zbar button:hover{background:rgba(255,255,255,.2)}
+#zoom .zbody{flex:1;overflow:auto;display:flex;padding:0 16px 16px}
+#zoom img{margin:auto;background:#fff;cursor:zoom-in;max-width:100%;max-height:calc(100vh - 90px)}
+#zoom.full img{max-width:none;max-height:none;cursor:zoom-out}
+#zoom :focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style><style id="pgnav-v1">
+#pgH{display:flex;align-items:center;gap:12px}
+#pageLabel{flex:1}
+.pgnav{display:flex;align-items:center;gap:6px;font-size:13px;color:#44546e;font-weight:500}
+.pgnav[hidden]{display:none}
+.pgnav button{width:32px;height:28px;border:1px solid #c5ccd6;background:#fff;border-radius:6px;font-size:18px;line-height:1;cursor:pointer;color:#151a22}
+.pgnav button:hover:not(:disabled){background:#f1f5f9}
+.pgnav button:disabled{opacity:.4;cursor:not-allowed}
+.pgnav span{min-width:52px;text-align:center}
+</style><style id="hist-v1">
+#sb .hq{height:36px;font-size:14px;color:#151a22}
+#sb .hq-clear{border:0;background:none;color:#2563eb;font-size:13px;font-weight:500;cursor:pointer;padding:8px 12px;margin-top:4px}
+#sb .hq-clear:hover{text-decoration:underline;text-underline-offset:3px}
+</style><style id="copykey-v1">
+#ansH{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#copyBtn{border:1px solid #c5ccd6;background:#fff;border-radius:6px;padding:2px 12px;font-size:13px;font-weight:500;cursor:pointer;color:#151a22}
+#copyBtn:hover{background:#f1f5f9}
+#copyBtn[hidden]{display:none}
+</style><style id="docdel-v1">
+#delDoc{border:0;background:none;color:#b42318;font-size:13px;font-weight:500;cursor:pointer;padding:8px 4px;margin-top:4px}
+#delDoc:hover:not(:disabled){text-decoration:underline;text-underline-offset:3px}
+#delDoc:disabled{opacity:.4;cursor:not-allowed}
 </style></head>
 <body>
 <header class="bar">
@@ -210,7 +248,7 @@ body.sb-collapsed .sb-tog svg{transform:rotate(0deg)}
         <label for="backendSelect">Answer with</label>
         <select id="backendSelect">
           <option value="local">Local (SmolVLM 256M)</option>
-          <option value="gemini">Gemini 2.5 Flash</option>
+          <option value="gemini">Gemini</option>
         </select>
       </div>
       <div id="keyRow" hidden>
@@ -273,7 +311,7 @@ const API = {
   askBody: (doc, q, backend, key) => ({doc_id: doc, document: doc, doc: doc, query: q, question: q, backend, api_key: key || null}),
   answer: r => r.answer || r.response || r.text || '',
   hits: r => r.hits || r.pages || r.retrieved || r.results || [],
-  hitPage: h => h.page ?? h.page_num ?? h.page_number ?? h.index,
+  hitPage: h => h.page ?? (h.page_name ? parseInt(h.page_name.replace(/\D/g, ""), 10) + 1 : h.page_num),
   hitScore: h => h.score ?? h.rrf ?? h.relevance,
   hitImage: h => h.image || h.image_url || h.url || h.path || h.page_image,
 };
@@ -411,7 +449,7 @@ var up=mk("button","sb-item sb-upload",svg(P.up)+"<span>Upload PDF</span>",{type
 up.onclick=function(){$("pdfInput").click()};g2.appendChild(up);
 var i3=mk("button","sb-ico",svg(P.ai),{type:"button",title:"Model","aria-label":"Open model settings"});
 var b3=mk("div","sb-body"),be=$("backendSelect"),rg=mk("div","",null,{role:"radiogroup","aria-label":"Answer with"});
-var radios=[["local","Local (SmolVLM 256M)"],["gemini","Gemini 2.5 Flash"]].map(function(o){
+var radios=[["local","Local (SmolVLM 256M)"],["gemini","Gemini"]].map(function(o){
  var r=mk("button","sb-item","<span>"+o[1]+"</span>",{type:"button",role:"radio"});r.dataset.v=o[0];
  r.onclick=function(){be.value=o[0];be.dispatchEvent(new Event("change"));sync()};return r});
 function sync(){radios.forEach(function(r){r.setAttribute("aria-checked",String(r.dataset.v===be.value))})}
@@ -426,7 +464,175 @@ new MutationObserver(function(){var t=u.textContent.trim();lab.textContent=t==="
 if(!$("polish-v1-js"))$("pdfInput").addEventListener("change",function(){if(this.files[0])u.click()});
 $("settingsBtn").addEventListener("click",function(){set(false);var k=$("apiKeyInput");if(k)k.focus()});
 })();
-</script><script id="sb-left-js">(function(){var b=document.querySelector("header.bar");function p(){document.documentElement.style.setProperty("--barh",b.offsetHeight+"px")}p();addEventListener("resize",p);addEventListener("load",p)})();</script></body>
+</script><script id="sb-left-js">(function(){var b=document.querySelector("header.bar");function p(){document.documentElement.style.setProperty("--barh",b.offsetHeight+"px")}p();addEventListener("resize",p);addEventListener("load",p)})();</script><script id="zoom-v1-js">
+(function(){
+var $=function(i){return document.getElementById(i)};
+var img=$("pagePreview"),h=$("pgH");if(!img||!h)return;
+var btn=document.createElement("button");btn.id="zoomBtn";btn.type="button";btn.textContent="Enlarge";h.appendChild(btn);
+img.tabIndex=0;img.setAttribute("role","button");img.title="Click to enlarge";
+var z=document.createElement("div");z.id="zoom";z.setAttribute("role","dialog");z.setAttribute("aria-modal","true");z.setAttribute("aria-label","Enlarged page");
+z.innerHTML='<div class="zbar"><span id="zTitle"></span><button type="button" id="zSize">Actual size</button><button type="button" id="zClose">Close</button></div><div class="zbody"><img id="zImg" alt=""></div>';
+document.body.appendChild(z);
+var zi=$("zImg"),zs=$("zSize"),zc=$("zClose"),last=null;
+function ok(){return !img.hidden&&img.getAttribute("src")}
+function sync(){btn.disabled=!ok()}
+new MutationObserver(sync).observe(img,{attributes:true,attributeFilter:["hidden","src"]});sync();
+function open(){
+ if(!ok())return;last=document.activeElement;
+ zi.src=img.src;zi.alt=img.alt;$("zTitle").textContent=$("pageLabel").textContent;
+ z.classList.remove("full");zs.textContent="Actual size";
+ z.classList.add("open");document.body.style.overflow="hidden";zc.focus();
+}
+function close(){z.classList.remove("open");document.body.style.overflow="";if(last)last.focus()}
+function size(){var f=z.classList.toggle("full");zs.textContent=f?"Fit to screen":"Actual size"}
+img.onclick=open;btn.onclick=open;
+img.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}};
+zc.onclick=close;zs.onclick=size;zi.onclick=size;
+z.addEventListener("click",function(e){if(e.target===z||e.target.classList.contains("zbody"))close()});
+document.addEventListener("keydown",function(e){
+ if(!z.classList.contains("open"))return;
+ if(e.key==="Escape")close();
+ if(e.key==="Tab"){var a=[zs,zc],i=a.indexOf(document.activeElement);e.preventDefault();a[(i+(e.shiftKey?-1:1)+2)%2].focus()}
+});
+})();
+</script><script id="pgnav-v1-js">
+(function(){
+var $=function(i){return document.getElementById(i)};
+var box=$("hitsBox"),h=$("pgH");if(!box||!h)return;
+var nav=document.createElement("div");nav.className="pgnav";nav.hidden=true;
+var pv=document.createElement("button");pv.type="button";pv.textContent="\u2039";pv.setAttribute("aria-label","Previous page");
+var ct=document.createElement("span");ct.setAttribute("aria-live","polite");
+var nx=document.createElement("button");nx.type="button";nx.textContent="\u203A";nx.setAttribute("aria-label","Next page");
+nav.append(pv,ct,nx);
+var zb=$("zoomBtn");if(zb)h.insertBefore(nav,zb);else h.appendChild(nav);
+function pills(){return Array.prototype.slice.call(box.querySelectorAll(".pill"))}
+function cur(p){for(var i=0;i<p.length;i++){if(p[i].getAttribute("aria-pressed")==="true")return i}return -1}
+function sync(){
+ var p=pills(),i=cur(p);
+ nav.hidden=p.length<2;
+ ct.textContent=(i+1)+" of "+p.length;
+ pv.disabled=i<=0;nx.disabled=i<0||i>=p.length-1;
+}
+function go(d){var p=pills(),i=cur(p),t=p[i+d];if(t)t.click()}
+pv.onclick=function(){go(-1)};nx.onclick=function(){go(1)};
+new MutationObserver(sync).observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-pressed"]});
+sync();
+document.addEventListener("keydown",function(e){
+ if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+ var t=e.target,n=t&&t.tagName;
+ if(n==="INPUT"||n==="TEXTAREA"||n==="SELECT"||(t&&t.isContentEditable))return;
+ var z=$("zoom");if(z&&z.classList.contains("open"))return;
+ if(nav.hidden)return;
+ go(e.key==="ArrowLeft"?-1:1);
+});
+})();
+</script><script id="hist-v1-js">
+(function(){
+var $=function(i){return document.getElementById(i)};
+var sb=$("sb"),form=$("askForm"),q=$("queryInput"),sel=$("docSelect"),ans=$("answerBox");
+if(!sb||!form||!sel||!ans)return;
+var K="qHistory",pending=null;
+function load(){try{return JSON.parse(localStorage.getItem(K))||[]}catch(e){return[]}}
+function save(a){try{localStorage.setItem(K,JSON.stringify(a.slice(0,30)))}catch(e){}}
+var g=document.createElement("div");g.className="sb-group";
+var lb=document.createElement("div");lb.className="sb-label";lb.textContent="Recent questions";
+var ic=document.createElement("button");ic.type="button";ic.className="sb-ico";ic.title="Recent questions";ic.setAttribute("aria-label","Open recent questions");
+ic.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+var body=document.createElement("div");body.className="sb-body";
+g.append(lb,ic,body);sb.appendChild(g);
+ic.onclick=function(){var t=sb.querySelector(".sb-tog");if(t)t.click()};
+function render(){
+ var d=sel.value,list=load().filter(function(x){return x.d===d}).slice(0,8);
+ body.textContent="";
+ if(!list.length){var e=document.createElement("p");e.className="hint";e.textContent="Questions you ask about this document will show up here.";body.appendChild(e);return}
+ list.forEach(function(x){
+  var b=document.createElement("button");b.type="button";b.className="sb-item hq";b.title=x.q;
+  var s=document.createElement("span");s.textContent=x.q;b.appendChild(s);
+  b.onclick=function(){q.value=x.q;q.focus();form.requestSubmit()};
+  body.appendChild(b);
+ });
+ var c=document.createElement("button");c.type="button";c.className="hq-clear";c.textContent="Clear history";
+ c.onclick=function(){if(confirm("Clear question history for this document?")){save(load().filter(function(x){return x.d!==d}));render()}};
+ body.appendChild(c);
+}
+form.addEventListener("submit",function(){var t=q.value.trim();pending=t?{q:t,d:sel.value}:null});
+new MutationObserver(function(){
+ if(!pending||!ans.querySelector(".answer"))return;
+ var p=pending;pending=null;
+ save([p].concat(load().filter(function(x){return !(x.d===p.d&&x.q===p.q)})));
+ render();
+}).observe(ans,{childList:true});
+sel.addEventListener("change",render);
+new MutationObserver(render).observe(sel,{childList:true});
+render();
+})();
+</script><script id="copykey-v1-js">
+(function(){
+var $=function(i){return document.getElementById(i)};
+var box=$("answerBox"),h=$("ansH"),q=$("queryInput");
+if(!box||!h||!q)return;
+var btn=document.createElement("button");btn.id="copyBtn";btn.type="button";btn.hidden=true;btn.textContent="Copy answer";
+h.appendChild(btn);
+var t=null;
+function reset(){clearTimeout(t);btn.textContent="Copy answer"}
+function sync(){reset();btn.hidden=!box.querySelector(".answer")}
+new MutationObserver(sync).observe(box,{childList:true});
+btn.onclick=function(){
+ var a=box.querySelector(".answer");if(!a)return;
+ clearTimeout(t);
+ var done=function(m){btn.textContent=m;t=setTimeout(reset,2000)};
+ if(!navigator.clipboard){done("Copy failed");return}
+ navigator.clipboard.writeText(a.textContent).then(function(){done("Copied")},function(){done("Copy failed")});
+};
+q.setAttribute("aria-keyshortcuts","/");
+q.title="Press / to jump here";
+document.addEventListener("keydown",function(e){
+ if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey)return;
+ var el=e.target,n=el&&el.tagName;
+ if(n==="INPUT"||n==="TEXTAREA"||n==="SELECT"||(el&&el.isContentEditable))return;
+ var z=$("zoom");if(z&&z.classList.contains("open"))return;
+ e.preventDefault();q.focus();q.select();
+});
+})();
+</script><script id="docdel-v1-js">
+(function(){
+var $=function(i){return document.getElementById(i)};
+var sel=$("docSelect"),sb=$("sb");if(!sel||!sb)return;
+var body=sel.closest(".sb-body");if(!body)return;
+var b=document.createElement("button");b.id="delDoc";b.type="button";b.textContent="Delete this document";
+body.appendChild(b);
+function sync(){b.disabled=sel.value==="tatdqa_sample"||!sel.value;b.title=b.disabled?"The built-in sample can't be deleted":""}
+sel.addEventListener("change",sync);
+new MutationObserver(sync).observe(sel,{childList:true});sync();
+b.onclick=async function(){
+ var id=sel.value,opt=sel.options[sel.selectedIndex],name=opt?opt.textContent:id;
+ if(!confirm("Delete \""+name+"\" and all its indexed pages?\nThis cannot be undone."))return;
+ b.disabled=true;
+ try{
+  var r=await fetch("/api/docs/"+encodeURIComponent(id),{method:"DELETE"});
+  var d=await r.json().catch(function(){return{}});
+  if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:"Delete failed ("+r.status+")");
+  await loadDocs();
+  $("hitsWrap").hidden=true;$("hitsBox").replaceChildren();
+  $("pagePreview").hidden=true;$("viewerEmpty").hidden=false;$("pageLabel").textContent="Source page";
+  setAnswer(el("div","empty","Deleted "+name+"."));
+  say("Deleted "+name);
+ }catch(e){say("Could not delete: "+e.message)}
+ finally{sync()}
+};
+var o=window.showPage;
+if(typeof o==="function"){
+ window.showPage=function(h,p){
+  o(h,p);
+  if(h&&h.visual_rank){
+   var l=$("pageLabel");
+   l.textContent+="  \u00B7  image match #"+h.visual_rank+"  \u00B7  text match #"+h.text_rank;
+   l.title="Where this page ranked by image similarity and by text similarity. #1 is best.";
+  }
+ };
+}
+})();
+</script></body>
 </html>
 
 

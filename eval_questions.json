@@ -1,0 +1,50 @@
+[
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "According to the 2019 Annual Report and Accounts, what is the fee per annum for the Chairman of the Board?",
+    "page": 5,
+    "answer_contains": [
+      "$250,000"
+    ]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What is the limit of National Storage REIT's bank overdraft facility at 30 June 2019?",
+    "page": 9,
+    "answer_contains": [
+      "$3m"
+    ]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "By how much did gross unrecognized tax benefits increase during fiscal year 2019?",
+    "page": 10,
+    "answer_contains": [
+      "$115.4 million"
+    ]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What was KEMET Corporation's combined provision for income taxes for China and Mexico for the fiscal year ended 2019?",
+    "page": 11,
+    "answer_contains": [
+      "$5.7 million"
+    ]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What was the total number of RSAs and PSAs granted by Consolidated Communications Holdings, Inc. in 2019?",
+    "page": 12,
+    "answer_contains": [
+      "922,886"
+    ]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What was the Group's net deferred gain in S$ Mil as at 31 March 2019?",
+    "page": 15,
+    "answer_contains": [
+      "395.8"
+    ]
+  }
+]

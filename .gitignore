@@ -8,3 +8,4 @@ data/*
 !data/.gitkeep
 tmp/
 app/static/index.before-header.html
+eval_results_*.json

@@ -1,17 +1,16 @@
-# OCR-Free Multimodal RAG Fundamentals
+# Multimodal RAG Fundamentals
 
-A hands-on learning project comparing **traditional text-only RAG** against **OCR-free Visual RAG (ColSmol / late-interaction MaxSim)** on real financial PDFs and messy tables (`vidore/tatdqa_test`).
+A hands-on learning project comparing text-only retrieval with visual, late-interaction retrieval (ColSmol / MaxSim) on financial PDFs. The web app combines visual page retrieval with PDF text extraction or local OCR to answer questions from text-based and scanned pages.
 
 ## Why This Matters (Real-World Problem)
 Standard RAG pipelines extract text from PDFs, chunk it, and embed chunks into single vectors. On real documents—financial statements, multi-column reports, invoices, and charts—text extraction scrambles table rows and drops charts completely.
 
-**Visual RAG** renders each PDF page as an image, embeds image patches into multi-vector representations, retrieves the most relevant pages using **MaxSim (late interaction)**, and passes the raw page images directly to a Vision-Language Model (VLM).
+**Visual retrieval** renders each PDF page as an image, embeds image patches into multi-vector representations, and retrieves relevant pages using **MaxSim (late interaction)**. For answer generation, text PDFs use PyMuPDF extraction while scanned pages use local OCR; the relevant page image or crop is then passed to a Vision-Language Model (VLM).
 
 ---
 
-## Hardware Detected & Setup
-Your laptop has an **NVIDIA GeForce RTX 3050 Ti Laptop GPU (4 GB VRAM)**, and your global Python currently has CPU-only PyTorch (`2.15.0+cpu`).  
-Using **`vidore/colSmol-256M`** (256M parameters) fits comfortably inside 4 GB VRAM in `float16`/`bfloat16`—and also runs on CPU for small test sets (30–50 pages).
+## Setup
+Use a Python 3.13 or 3.11 virtual environment. GPU acceleration is optional; CPU-only PyTorch works but is slower. For an NVIDIA GPU, install a CUDA-enabled PyTorch build before the project dependencies.
 
 ### 1. Create a Virtual Environment (Recommended: Python 3.13 or 3.11)
 ```powershell
@@ -19,7 +18,7 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 2. Install CUDA-Enabled PyTorch (Optional, for ~10x faster indexing on RTX 3050 Ti)
+### 2. Install CUDA-Enabled PyTorch (Optional, for NVIDIA GPU acceleration)
 ```powershell
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
 ```
@@ -51,3 +50,5 @@ Once the 4 scripts work:
 
 ## Local Data
 PDFs, rendered pages, embeddings, uploads, and temporary files are local-only and are not included in this repository. Run `python src/01_load_dataset.py` to create the small TAT-DQA sample, or upload a PDF through the app. Generated files stay under `data/` and are ignored by Git.
+
+The app uses PyMuPDF text for text-based PDFs and local RapidOCR for scanned pages. At question time, OCR text helps locate a relevant table region; the app crops that region and sends it to the answer model at higher resolution.

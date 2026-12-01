@@ -1,0 +1,92 @@
+[
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What were Plexus Corp total assets as of September 28, 2019?",
+    "page": 1,
+    "answer_contains": ["2,000,883"]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What was the upfront payment KemPharm paid under the KemPharm Agreement?",
+    "page": 2,
+    "answer_contains": ["3.5"]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What was Black Knight net property and equipment as of December 31, 2019?",
+    "page": 3,
+    "answer_contains": ["176.9"]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What was the total accounts payable balance in 2019 on page F-12?",
+    "page": 4,
+    "answer_contains": ["11,221"]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What is the annual fee for the Chairman of the Board listed in the 2019 Annual Report?",
+    "page": 5,
+    "answer_contains": ["250,000"]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What was service revenue for year ended December 31, 2018 (in thousands)?",
+    "page": 6,
+    "answer_contains": ["520,193"]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What was BCE free cash flow in 2019?",
+    "page": 7,
+    "answer_contains": ["3,818"]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What was RiceBran Technologies Golden Ridge goodwill as of December 31, 2019?",
+    "page": 8,
+    "answer_contains": ["3,178"]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What was National Storage REIT total trade and other payables in 2019?",
+    "page": 9,
+    "answer_contains": ["18,993"]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What was the gross unrecognized tax benefits balance as of June 30, 2019?",
+    "page": 10,
+    "answer_contains": ["420,772"]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What was KEMET Corporation provision for income tax benefit in fiscal year 2019?",
+    "page": 11,
+    "answer_contains": ["39,460"]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What was the RSAs grant date fair value for year ended December 31, 2019?",
+    "page": 12,
+    "answer_contains": ["9.87"]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What was FLNG segment operating income for the year ended December 31, 2019?",
+    "page": 13,
+    "answer_contains": ["82,586"]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What was American Tower Corporation total foreign currency losses for year ended December 31, 2019?",
+    "page": 14,
+    "answer_contains": ["39.7"]
+  },
+  {
+    "doc_id": "tatdqa_sample",
+    "question": "What was the net deferred gain as of 31 March 2019?",
+    "page": 15,
+    "answer_contains": ["395.8"]
+  }
+]
