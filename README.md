@@ -1,54 +1,75 @@
 # Multimodal RAG Fundamentals
 
-A hands-on learning project comparing text-only retrieval with visual, late-interaction retrieval (ColSmol / MaxSim) on financial PDFs. The web app combines visual page retrieval with PDF text extraction or local OCR to answer questions from text-based and scanned pages.
+This project is a practical introduction to finding answers in PDFs. It compares ordinary text search with visual page retrieval, using financial documents as examples. The web app can read text from a PDF or use local OCR for scanned pages, then send the relevant page or crop to a vision-language model.
 
-## Why This Matters (Real-World Problem)
-Standard RAG pipelines extract text from PDFs, chunk it, and embed chunks into single vectors. On real documents—financial statements, multi-column reports, invoices, and charts—text extraction scrambles table rows and drops charts completely.
+## Why use visual retrieval?
 
-**Visual retrieval** renders each PDF page as an image, embeds image patches into multi-vector representations, and retrieves relevant pages using **MaxSim (late interaction)**. For answer generation, text PDFs use PyMuPDF extraction while scanned pages use local OCR; the relevant page image or crop is then passed to a Vision-Language Model (VLM).
+PDF text extraction is useful, but it can lose the layout of tables and multi-column pages. It also cannot capture information that only appears in a chart or image.
 
----
+The visual approach keeps the page layout intact. It renders each page as an image, uses ColSmol embeddings and MaxSim to find relevant pages, then gives those pages to a vision-language model. For text-based PDFs, the app also uses text extracted with PyMuPDF. For scanned PDFs, it runs RapidOCR locally and uses the OCR text to find a useful region to crop.
 
 ## Setup
-Use a Python 3.13 or 3.11 virtual environment. GPU acceleration is optional; CPU-only PyTorch works but is slower. For an NVIDIA GPU, install a CUDA-enabled PyTorch build before the project dependencies.
 
-### 1. Create a Virtual Environment (Recommended: Python 3.13 or 3.11)
+Use Python 3.13 or 3.11. CPU inference works, though it will be slower. An NVIDIA GPU is optional.
+
+### 1. Create a virtual environment
+
 ```powershell
 py -3.13 -m venv .venv
+# Or use: py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 2. Install CUDA-Enabled PyTorch (Optional, for NVIDIA GPU acceleration)
+### 2. Install PyTorch
+
+For an NVIDIA GPU, install a CUDA-enabled build of PyTorch before the project dependencies. This command installs the CUDA 12.4 build:
+
 ```powershell
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
 ```
-*(Or skip this step and use CPU PyTorch for small 20–50 page experiments.)*
 
-### 3. Install Project Dependencies
+If you plan to use the CPU, skip this step.
+
+### 3. Install the project dependencies
+
 ```powershell
 pip install -r requirements.txt
 ```
 
----
+## Run the web app
 
-## Learning Roadmap (Run in Order)
+To use the included TAT-DQA sample, prepare it and build its visual index:
 
-| Step | Script | Fundamental Concept Learned |
+```powershell
+python src/01_load_dataset.py
+python src/03_visual_retrieval_eval.py
+```
+
+Then start the app:
+
+```powershell
+uvicorn app.server:app --reload
+```
+
+Open `http://127.0.0.1:8000`. You can use the sample document or upload a PDF of your own.
+
+## Learning roadmap
+
+Run these scripts in order:
+
+| Step | Command | What it covers |
 |---|---|---|
-| **1** | `python src/01_load_dataset.py` | Streaming a Hugging Face dataset (`vidore/tatdqa_test`) without downloading GBs; inspecting real financial table QA pairs. |
-| **2** | `python src/02_late_interaction_math.py` | Implementing **ColBERT / ColPali MaxSim** late-interaction scoring from scratch in PyTorch and comparing it to single-vector cosine similarity. |
-| **3** | `python src/03_visual_retrieval_eval.py` | Indexing PDF page images with `vidore/colSmol-256M`, computing `Recall@1`, `Recall@3`, `Recall@5`, and inspecting failure cases. |
-| **4** | `python src/04_visual_rag_qa.py` | End-to-end Visual RAG: retrieving top-k page images and generating grounded answers with a VLM (Gemini API or local `SmolVLM`). |
+| 1 | `python src/01_load_dataset.py` | Streams a small sample from Hugging Face's `vidore/tatdqa_test` dataset. |
+| 2 | `python src/02_late_interaction_math.py` | Shows how MaxSim scoring works and compares it with single-vector cosine similarity. |
+| 3 | `python src/03_visual_retrieval_eval.py` | Indexes page images with `vidore/colSmol-256M` and measures Recall@1, Recall@3, and Recall@5. |
+| 4 | `python src/04_visual_rag_qa.py` | Retrieves page images and answers questions with local SmolVLM or the Gemini API. |
 
----
+## Things to try next
 
-## Suggested Extension Challenges
-Once the 4 scripts work:
-1. **Add your own PDFs:** Use `pymupdf` (`fitz`) to render pages of a real PDF (e.g., an annual report or textbook chapter) at 150 DPI into `data/custom_pages/` and query it.
-2. **Build a Naive Text RAG Baseline:** Run `pymupdf` text extraction + a text embedding model (e.g. `all-MiniLM-L6-v2`) on your custom PDFs and compare `Recall@5` against `colSmol-256M` on table-heavy questions.
-3. **Cache Embeddings to Disk:** Save page multi-vectors as `.pt` or `.safetensors` files so querying is instant on subsequent runs.
+- Render pages from one of your own PDFs with PyMuPDF and test retrieval on them.
+- Compare visual retrieval with a text baseline using `all-MiniLM-L6-v2`.
+- Save page embeddings to `.pt` or `.safetensors` files so you can reuse them without indexing again.
 
-## Local Data
-PDFs, rendered pages, embeddings, uploads, and temporary files are local-only and are not included in this repository. Run `python src/01_load_dataset.py` to create the small TAT-DQA sample, or upload a PDF through the app. Generated files stay under `data/` and are ignored by Git.
+## Local data
 
-The app uses PyMuPDF text for text-based PDFs and local RapidOCR for scanned pages. At question time, OCR text helps locate a relevant table region; the app crops that region and sends it to the answer model at higher resolution.
+PDFs, page images, embeddings, uploads, and temporary files stay on your machine under `data/`. They are ignored by Git and are not included in the repository. You can create the sample data with the first script above or upload a PDF through the app.
