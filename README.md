@@ -1,12 +1,3 @@
-I’ll compare the working tree with GitHub first. I’ll leave the README uncommitted for you and won’t upload local PDFs, model files, or other ignored data.
-
-Ran terminal command: $env:GIT_TERMINAL_PROMPT='0'; git fetch origin; if ($?) { git status -sb; '--- local vs origin/main ---'; git rev-list --left-right --count HEAD...origin/main; '--- worktree changes ---'; git status --short --untracked-files=all; '--- tracked project files ---'; git ls-files; '--- ignored local data examples ---'; git check-ignore -v .venv data/tatdqa_sample data/uploads data/sample_report.pdf }
-
-I checked the repo against GitHub. Local `main` and `origin/main` match at `c34ae8d`, and the worktree is clean. All current source files, tests, evaluation scripts, question files, and the logo are already in the repo. The ignored `.venv` and `data/` files are local, so I left them out.
-
-Here’s a complete README replacement. I haven’t written or pushed it, so you can review and push it yourself.
-
-````markdown
 # DocuLumen Multimodal RAG
 
 DocuLumen is a local app for asking questions about PDF documents. It finds relevant pages using visual retrieval, then uses a vision-language model to answer from the page.
@@ -134,4 +125,3 @@ python -m unittest discover -s tests -v
 - The app has no user authentication. Keep it local and do not expose it directly to the internet.
 
 PDFs, page images, embeddings, uploads, and generated files are stored under `data/`. That directory is ignored by Git and is not included in the repository.
-````
