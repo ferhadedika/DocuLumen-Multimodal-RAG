@@ -125,7 +125,4 @@ python -m unittest discover -s tests -v
 - The app works with one selected document at a time. It does not search across a collection of PDFs.
 - Indexing runs during the upload request. Large PDFs can take time to process.
 - The local model can misread dense tables, even when retrieval finds the right page.
-- The CLI example in `src/04_visual_rag_qa.py` is separate from the web app. It retrieves top-k pages but sends only the top-ranked page to its answer model.
-- The app has no user authentication. Keep it local and do not expose it directly to the internet.
 
-PDFs, page images, embeddings, uploads, and generated files are stored under `data/`. That directory is ignored by Git and is not included in the repository.
